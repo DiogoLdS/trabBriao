@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// a URL do banco fica no prisma.config.ts (Prisma 7)
+datasource db {
+  provider = "postgresql"
+}
+
+model Usuario {
+  id        Int      @id @default(autoincrement())
+  nome      String
+  email     String   @unique
+  senha     String
+  isAdmin   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  enderecos Endereco[]
+  pedidos   Pedido[]
+}
+
+model Categoria {
+  id        Int     @id @default(autoincrement())
+  nome      String  @unique
+  descricao String?
+
+  produtos Produto[]
+}
+
+model Produto {
+  id         Int     @id @default(autoincrement())
+  nome       String
+  descricao  String?
+  preco      Float
+  disponivel Boolean @default(true)
+
+  categoriaId Int
+  categoria   Categoria @relation(fields: [categoriaId], references: [id])
+
+  itens ItemPedido[]
+}
+
+model Endereco {
+  id          Int     @id @default(autoincrement())
+  rua         String
+  numero      String
+  bairro      String
+  complemento String?
+
+  usuarioId Int
+  usuario   Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  pedidos Pedido[]
+}
+
+model Pedido {
+  id         Int      @id @default(autoincrement())
+  status     String   @default("PENDENTE")
+  total      Float    @default(0)
+  observacao String?
+  createdAt  DateTime @default(now())
+
+  usuarioId  Int
+  enderecoId Int
+  usuario    Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  endereco   Endereco @relation(fields: [enderecoId], references: [id], onDelete: NoAction)
+
+  itens ItemPedido[]
+}
+
+// tabela associativa do N:N entre Pedido e Produto
+// guarda tambem a quantidade e o preco do produto na hora do pedido
+model ItemPedido {
+  pedidoId      Int
+  produtoId     Int
+  quantidade    Int
+  precoUnitario Float
+
+  pedido  Pedido  @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  produto Produto @relation(fields: [produtoId], references: [id])
+
+  @@id([pedidoId, produtoId])
+}
