@@ -1,0 +1,61 @@
+@startuml DER
+hide circle
+
+class usuario {
+  <b>id: Inteiro</b>
+  nome: String
+  email: String
+  senha: String
+  isAdmin: Boolean
+}
+
+class categoria {
+  <b>id: Inteiro</b>
+  nome: String
+  descricao: String
+}
+
+class produto {
+  <b>id: Inteiro</b>
+  <i>categoriaId: Inteiro</i>
+  nome: String
+  descricao: String
+  preco: Decimal
+  disponivel: Boolean
+}
+
+class endereco {
+  <b>id: Inteiro</b>
+  <i>usuarioId: Inteiro</i>
+  rua: String
+  numero: String
+  bairro: String
+  complemento: String
+}
+
+class pedido {
+  <b>id: Inteiro</b>
+  <i>usuarioId: Inteiro</i>
+  <i>enderecoId: Inteiro</i>
+  status: String
+  total: Decimal
+  observacao: String
+  createdAt: Data
+}
+
+class itemPedido {
+  <b><i>pedidoId: Inteiro</i></b>
+  <b><i>produtoId: Inteiro</i></b>
+  quantidade: Inteiro
+  precoUnitario: Decimal
+}
+
+usuario ||--o{ endereco
+usuario ||--o{ pedido
+endereco ||--o{ pedido
+categoria ||--o{ produto
+
+pedido ||--|{ itemPedido
+produto ||--o{ itemPedido
+
+@enduml
